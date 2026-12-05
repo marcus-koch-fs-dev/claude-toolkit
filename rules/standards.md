@@ -19,7 +19,7 @@ override one.
 - Rebuilding or restarting the app so the user can try a change is fine. Never delete the user's data.
 - Before a merge: code review, fix the findings, run the tests of the changed files and what they affect. All tests before a push.
 - Talk to the user briefly: the gist and one question.
-- Build first, the user tries it by hand, then tests are written.
+- While building, no tests run. The user tries the feature by hand; after their OK, write the tests and run everything the feature touches.
 - After 8 commits on a feature branch, ask whether the feature is done.
 - New dependency or tool only with the user's OK and an ADR in `docs/adr/` (decision, reason, alternatives).
 - Planned work lives in `docs/roadmap.md`, open ideas in `docs/ideas.md`. Nothing from `ideas.md` is built without a decision.
@@ -27,11 +27,14 @@ override one.
 
 ## Structure
 
-- Placement rule: does the function need React, a store, the browser, the network, files or the database? No → it is pure and goes into `lib` (or `core`), however domain-specific it is.
-- Dependencies point one way only (e.g. `ui → state → api → lib`). A test enforces the layer rules.
-- New projects: feature folders `features/<name>/` (components, hooks, api, lib of that feature) plus `shared/` for what several features use. Features do not import each other, only `shared/`.
-- Components go into a domain subfolder as soon as a second file for that domain exists. Flat inside; no atoms/molecules/organisms.
-- One helper folder only (`lib`, not `lib` and `utils`). Flat and named by what the function does; subfolders only past about 15 files.
+- Placement rule: does the function need React, a store, the browser, the network, files or the database? No → it is pure and goes into `utils` (or `core`), however domain-specific it is.
+- Web sorted by kind: `api`, `hooks`, `components`, `utils`, `views`, `layouts`, `config`, `constants`, `i18n`. Inside `hooks`, `components` and `utils`: one subfolder per screen area plus `common`. Flat inside; no atoms/molecules/organisms.
+- Dependencies point one way only: `views` → `components` → `hooks` → `api` → `utils`. `config` and `constants` sit at the bottom and import nothing from the app. A test enforces the layer rules.
+- Areas do not import each other; `common` imports no area. A view puts areas together and passes one into another as a slot.
+- `config/`: start values that can change without logic changes (language, sizes, page sizes, timings). User settings are not config; config only gives their start value.
+- `constants/`: fixed values that several files use (storage keys, drag types). A value used by one file stays in that file.
+- Query keys live in one file next to the api functions.
+- One helper folder only: `utils`, not `lib`.
 - No empty folders on stock. A folder is created with its first file.
 - Unit tests sit next to their file. `tests/` holds only cross-cutting setup, fixtures and integration tests.
 - Each package has a short README: what it is for, how to start it, how to test it.
@@ -44,7 +47,7 @@ override one.
 - Single responsibility for functions, modules, hooks and components. Split at about 8 inner functions or 120 lines, or when there are two unrelated pieces of state.
 - Pure logic goes into separate, tested functions, away from UI, network, files and database.
 - No mutable state at module level. No n² work where a Map, grouping or sorting does it.
-- DRY with judgment: when the same logic shows up a third time, it becomes one shared, tested helper. Two similar pieces may stay.
+- One pattern, one function: when the same logic shows up a second time, it becomes one shared, tested function in `utils`.
 - No AI slop: no needless wrappers or abstractions, no boilerplate, no comments that repeat the code. Match the style of the file; reuse existing helpers and config.
 - Validate input at the boundary with a schema: API requests and responses, forms, LLM answers, environment variables.
 - Secrets only in environment variables, never in code or the repo.
@@ -56,8 +59,11 @@ override one.
 
 ## React
 
-- One responsibility per component; no logic in components.
-- One job per hook, named after it. Small `useEffect`/`useState`; don't store what can be derived. Merge hooks that do the same job; make repeated ones generic.
+- A component shows something. It may call `useQuery`, `useMutation` and `useState` directly. Business logic goes into `utils` as a pure function. One responsibility per component.
+- A hook exists only when several files use it or it bundles a larger flow. Never a wrapper around one call. One job per hook, named after it.
+- Many hooks in one component means it does too much: split it, or bundle the flow into one hook.
+- State as low as possible, as high as needed. A global store only for state the whole app needs, read with narrow selectors. Small `useEffect`/`useState`; don't store what can be derived.
+- `memo`, `useMemo`, `useCallback` only where they pay: expensive computations, items of long lists, values an effect depends on. Not everywhere.
 - Server data (e.g. TanStack Query) and client state stay separate.
 - A component with many props takes one settings object and one `onChange(patch)`.
 
@@ -71,3 +77,4 @@ override one.
 
 - `describe('Topic') > describe('when …') > it('outcome')`, present tense, no "should".
 - Arrange, Act, Assert, visibly separated. Unit tests next to their file. Made-up test data only.
+- Targeted runs: `vitest related <changed files> --run` plus the e2e spec of the area (`e2e/<area>.spec.ts`). The full suite only before a push.

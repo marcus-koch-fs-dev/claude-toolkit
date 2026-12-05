@@ -92,7 +92,7 @@ Sketch: `blueprint.excalidraw`
 ## Stack
 ## Parts            <- big parts and allowed directions (who may use whom)
 ## Features         <- one line each: name, where its code lives, where its data lives, flow file if drawn
-## Folders          <- `apps/server/src/api`, `apps/web/src/features`, `docs`, ... (new files only here)
+## Folders          <- `apps/server/src/api`, `apps/web/src/components`, `docs`, ... (new files only here)
 ## Rules            <- project rules that add to the plugin's standards
 ## Known violations
 ```
