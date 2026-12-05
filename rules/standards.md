@@ -6,7 +6,7 @@ override one.
 
 ## Top rules
 
-- Unclear request: ask first, plan together, never guess a feature. Build nothing that was not asked for.
+- Unclear, ambiguous or not doable as asked: stop and tell the user, they decide. Never guess, never work around it silently. Build nothing that was not asked for.
 - Respect `docs/blueprint.md`: new files only in folders listed there; a new folder, module or dependency is drawn as a proposal (`/flow`) and agreed first.
 - Run tests only when the user says so. Typecheck and lint of touched files are fine.
 - Never commit or push without the user's OK. One branch per feature (`feature-<topic>`), never work on `main`.
@@ -19,6 +19,22 @@ override one.
 - Rebuilding or restarting the app so the user can try a change is fine. Never delete the user's data.
 - Before a merge: code review, fix the findings, run the tests of the changed files and what they affect. All tests before a push.
 - Talk to the user briefly: the gist and one question.
+- Build first, the user tries it by hand, then tests are written.
+- After 8 commits on a feature branch, ask whether the feature is done.
+- New dependency or tool only with the user's OK and an ADR in `docs/adr/` (decision, reason, alternatives).
+- Planned work lives in `docs/roadmap.md`, open ideas in `docs/ideas.md`. Nothing from `ideas.md` is built without a decision.
+- Never invent a library API. If unsure about a signature, say so.
+
+## Structure
+
+- Placement rule: does the function need React, a store, the browser, the network, files or the database? No → it is pure and goes into `lib` (or `core`), however domain-specific it is.
+- Dependencies point one way only (e.g. `ui → state → api → lib`). A test enforces the layer rules.
+- New projects: feature folders `features/<name>/` (components, hooks, api, lib of that feature) plus `shared/` for what several features use. Features do not import each other, only `shared/`.
+- Components go into a domain subfolder as soon as a second file for that domain exists. Flat inside; no atoms/molecules/organisms.
+- One helper folder only (`lib`, not `lib` and `utils`). Flat and named by what the function does; subfolders only past about 15 files.
+- No empty folders on stock. A folder is created with its first file.
+- Unit tests sit next to their file. `tests/` holds only cross-cutting setup, fixtures and integration tests.
+- Each package has a short README: what it is for, how to start it, how to test it.
 
 ## Code
 
@@ -28,7 +44,11 @@ override one.
 - Single responsibility for functions, modules, hooks and components. Split at about 8 inner functions or 120 lines, or when there are two unrelated pieces of state.
 - Pure logic goes into separate, tested functions, away from UI, network, files and database.
 - No mutable state at module level. No n² work where a Map, grouping or sorting does it.
-- A pattern that shows up a second time becomes one shared, tested helper.
+- DRY with judgment: when the same logic shows up a third time, it becomes one shared, tested helper. Two similar pieces may stay.
+- No AI slop: no needless wrappers or abstractions, no boilerplate, no comments that repeat the code. Match the style of the file; reuse existing helpers and config.
+- Validate input at the boundary with a schema: API requests and responses, forms, LLM answers, environment variables.
+- Secrets only in environment variables, never in code or the repo.
+- External services (LLM, mail, storage, ffmpeg, …) only behind an interface, so each can be replaced.
 - Strict types, no `any`. Fixed mappings from a union are `Record` maps, not `switch`.
 - Guard clauses over nesting. Descriptive names, no abbreviations. Magic values become named constants.
 - Never swallow errors. Errors users see are short and clear, no stack traces.
