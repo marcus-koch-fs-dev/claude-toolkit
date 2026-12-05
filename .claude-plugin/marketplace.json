@@ -1,0 +1,11 @@
+{
+  "name": "claude-toolkit",
+  "owner": { "name": "marcus" },
+  "plugins": [
+    {
+      "name": "claude-toolkit",
+      "source": "./",
+      "description": "Coding standards, blueprint per project and flow per feature, kept alive by hooks."
+    }
+  ]
+}

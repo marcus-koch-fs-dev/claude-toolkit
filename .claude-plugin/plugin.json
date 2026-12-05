@@ -1,0 +1,6 @@
+{
+  "name": "claude-toolkit",
+  "version": "0.2.0",
+  "description": "Your coding standards, a blueprint per project and a flow per feature, kept alive by hooks.",
+  "author": { "name": "marcus" }
+}
