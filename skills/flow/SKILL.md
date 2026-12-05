@@ -1,6 +1,6 @@
 ---
 name: flow
-description: Use when the user wants to see, plan or untangle one feature, or before a feature changes its structure. Draws the feature as a UML-like flow (page → component → hook → api → server → store) in Excalidraw, as it is today and as a colored proposal.
+description: Use when the user wants to see, plan or untangle one feature, or before a feature changes its structure. Draws the feature as a UML-like flow (view → component → hook → api → server → store) in Excalidraw, as it is today and as a colored proposal.
 ---
 
 # Flow
@@ -33,7 +33,7 @@ Untangling an old, messy project works the same way: one feature at a time.
 
 ## How to draw
 
-Top to bottom: `feature → page → component → hook(s) → api → server → store`, helpers dashed to
+Top to bottom: `feature → view → component → hook(s) → api → server → store`, helpers dashed to
 the side. Show the way the data takes, not every function: about 8–15 boxes per diagram. A second
 diagram in the same file may zoom into one layer (e.g. all hooks) to show what could be merged.
 

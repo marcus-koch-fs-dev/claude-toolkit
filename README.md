@@ -14,7 +14,7 @@ project, also in long sessions.
 | Command | What it does |
 |---|---|
 | `/blueprint` | Reads the project once and draws `docs/blueprint.excalidraw` + `docs/blueprint.md` (stack, parts, features, folders). Call it again any time: it compares code and sketch and shows what changed. For a new project it draws the plan before the code. |
-| `/flow [feature]` | Draws one feature as a flow (`docs/features/<feature>.excalidraw`): page → component → hook → api → server → store. Then a proposal with colors. Without a name you pick the feature from a list. |
+| `/flow [feature]` | Draws one feature as a flow (`docs/features/<feature>.excalidraw`): view → component → hook → api → server → store. Then a proposal with colors. Without a name you pick the feature from a list. |
 | `/feature <topic>` | The whole way for a new feature: blueprint → branch → brainstorm → flow → plan → build → review → close. |
 
 ## Hooks (they run by themselves)
